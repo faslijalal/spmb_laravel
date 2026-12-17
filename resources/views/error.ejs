@@ -1,0 +1,12 @@
+<%- include('partials/header', { title }) %>
+
+<section class="mx-auto max-w-xl px-6 py-16">
+    <div class="rounded-3xl bg-white p-10 text-center shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/60">
+        <p class="text-xs font-extrabold uppercase tracking-widest text-brand-600">Kode <%= code %></p>
+        <h1 class="mt-2 text-2xl font-extrabold text-slate-900"><%= title %></h1>
+        <p class="mt-2 text-sm text-slate-600"><%= message %></p>
+        <a href="/" class="mt-6 inline-flex rounded-lg bg-brand-600 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-brand-700">Kembali ke Beranda</a>
+    </div>
+</section>
+
+<%- include('partials/footer') %>

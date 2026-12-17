@@ -1,0 +1,93 @@
+<%- include('../partials/header', { title: 'Formulir Pendaftaran' }) %>
+<%
+    const f = (n) => errors[n]
+        ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
+        : 'border-slate-300 focus:border-brand-600 focus:ring-brand-600/15';
+    const nilai = (n) => (old[n] !== undefined ? old[n] : (pendaftaran[n] ?? ''));
+    const inputCls = 'block w-full rounded-lg border bg-white px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-4 disabled:bg-slate-100 disabled:text-slate-500';
+%>
+<section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <a href="/siswa" class="text-sm font-bold text-brand-600 hover:underline">&larr; Dashboard</a>
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Formulir Pendaftaran</h1>
+
+    <div class="mt-6 rounded-3xl bg-white p-6 shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/60 sm:p-8">
+        <%- include('../partials/stepper', { tahap }) %>
+    </div>
+
+    <% if (kunci) { %>
+        <p class="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">Formulir tidak dapat diubah karena berkas sedang diverifikasi.</p>
+    <% } %>
+
+    <form method="POST" action="/siswa/formulir" class="mt-6 rounded-3xl bg-white p-6 shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/60 sm:p-8" novalidate>
+        <fieldset <%= kunci ? 'disabled' : '' %> class="space-y-8">
+            <div>
+                <h2 class="text-base font-extrabold text-slate-900">Data Calon Siswa</h2>
+                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div class="sm:col-span-2">
+                        <label for="nama_lengkap" class="mb-1.5 block text-xs font-bold text-slate-600">Nama Lengkap</label>
+                        <input id="nama_lengkap" name="nama_lengkap" type="text" value="<%= nilai('nama_lengkap') %>" class="<%= inputCls %> <%= f('nama_lengkap') %>">
+                        <% if (errors.nama_lengkap) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.nama_lengkap %></p><% } %>
+                    </div>
+                    <div>
+                        <label for="nisn" class="mb-1.5 block text-xs font-bold text-slate-600">NISN (10 digit)</label>
+                        <input id="nisn" name="nisn" type="text" inputmode="numeric" maxlength="10" value="<%= nilai('nisn') %>" class="<%= inputCls %> <%= f('nisn') %>">
+                        <% if (errors.nisn) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.nisn %></p><% } %>
+                    </div>
+                    <div>
+                        <label for="jenis_kelamin" class="mb-1.5 block text-xs font-bold text-slate-600">Jenis Kelamin</label>
+                        <select id="jenis_kelamin" name="jenis_kelamin" class="<%= inputCls %> <%= f('jenis_kelamin') %>">
+                            <option value="">Pilih...</option>
+                            <option value="L" <%= nilai('jenis_kelamin') === 'L' ? 'selected' : '' %>>Laki-laki</option>
+                            <option value="P" <%= nilai('jenis_kelamin') === 'P' ? 'selected' : '' %>>Perempuan</option>
+                        </select>
+                        <% if (errors.jenis_kelamin) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.jenis_kelamin %></p><% } %>
+                    </div>
+                    <div>
+                        <label for="tempat_lahir" class="mb-1.5 block text-xs font-bold text-slate-600">Tempat Lahir</label>
+                        <input id="tempat_lahir" name="tempat_lahir" type="text" value="<%= nilai('tempat_lahir') %>" class="<%= inputCls %> <%= f('tempat_lahir') %>">
+                        <% if (errors.tempat_lahir) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.tempat_lahir %></p><% } %>
+                    </div>
+                    <div>
+                        <label for="tanggal_lahir" class="mb-1.5 block text-xs font-bold text-slate-600">Tanggal Lahir</label>
+                        <input id="tanggal_lahir" name="tanggal_lahir" type="date" value="<%= nilai('tanggal_lahir') %>" class="<%= inputCls %> <%= f('tanggal_lahir') %>">
+                        <% if (errors.tanggal_lahir) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.tanggal_lahir %></p><% } %>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="asal_sekolah" class="mb-1.5 block text-xs font-bold text-slate-600">Asal Sekolah</label>
+                        <input id="asal_sekolah" name="asal_sekolah" type="text" value="<%= nilai('asal_sekolah') %>" class="<%= inputCls %> <%= f('asal_sekolah') %>">
+                        <% if (errors.asal_sekolah) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.asal_sekolah %></p><% } %>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="alamat" class="mb-1.5 block text-xs font-bold text-slate-600">Alamat Lengkap</label>
+                        <textarea id="alamat" name="alamat" rows="3" class="<%= inputCls %> <%= f('alamat') %>"><%= nilai('alamat') %></textarea>
+                        <% if (errors.alamat) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.alamat %></p><% } %>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-base font-extrabold text-slate-900">Data Orang Tua / Wali</h2>
+                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="nama_wali" class="mb-1.5 block text-xs font-bold text-slate-600">Nama Orang Tua / Wali</label>
+                        <input id="nama_wali" name="nama_wali" type="text" value="<%= nilai('nama_wali') %>" class="<%= inputCls %> <%= f('nama_wali') %>">
+                        <% if (errors.nama_wali) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.nama_wali %></p><% } %>
+                    </div>
+                    <div>
+                        <label for="no_hp_wali" class="mb-1.5 block text-xs font-bold text-slate-600">No. HP Orang Tua / Wali</label>
+                        <input id="no_hp_wali" name="no_hp_wali" type="tel" value="<%= nilai('no_hp_wali') %>" class="<%= inputCls %> <%= f('no_hp_wali') %>">
+                        <% if (errors.no_hp_wali) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.no_hp_wali %></p><% } %>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <% if (!kunci) { %>
+            <div class="mt-8 flex justify-end">
+                <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/25">Simpan &amp; Lanjut Upload Berkas</button>
+            </div>
+        <% } %>
+    </form>
+</section>
+
+<%- include('../partials/footer') %>

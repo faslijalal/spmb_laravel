@@ -1,0 +1,265 @@
+<%
+    const isAdmin = user && user.role === 'admin';
+    const isSiswa = user && user.role === 'siswa';
+
+    const initials = (user?.name || 'U')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() || '')
+        .join('') || 'U';
+
+    const linkClass = (active) => active
+        ? 'bg-brand-600 text-white shadow-md shadow-brand-600/20'
+        : 'text-slate-600 hover:bg-aqua-100/70 hover:text-brand-700';
+
+    const labelReveal = 'opacity-0 transition-opacity duration-200 group-hover/sidebar:opacity-100 group-data-[pinned=true]/sidebar:opacity-100 group-data-[mobile-open=true]/sidebar:opacity-100';
+%>
+
+<!-- Mobile backdrop -->
+<div data-sidebar-backdrop
+     class="fixed inset-0 z-30 hidden bg-slate-900/40 backdrop-blur-xs transition-opacity md:hidden print:hidden"></div>
+
+<aside data-sidebar
+       data-pinned="false"
+       data-mobile-open="false"
+       aria-label="Navigasi Portal"
+       class="group/sidebar fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-slate-200/80 bg-white/95 shadow-xl shadow-sky-900/10 backdrop-blur transition-all duration-300 ease-out md:w-[76px] md:translate-x-0 md:hover:w-64 md:data-[pinned=true]:w-64 data-[mobile-open=true]:translate-x-0 print:hidden">
+
+    <!-- Brand Header -->
+    <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 px-5 overflow-hidden">
+        <a href="/" class="flex items-center gap-3 whitespace-nowrap" aria-label="SPMB Online - Beranda">
+            <svg viewBox="0 0 64 64" class="h-9 w-9 shrink-0 text-brand-600" fill="currentColor" aria-hidden="true">
+                <path d="M32 6 2 20l30 14 30-14L32 6Z"/>
+                <path d="M14 31v11c0 5 8 10 18 10s18-5 18-10V31L32 40 14 31Z"/>
+                <path d="M58 22v18" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <circle cx="58" cy="43" r="3.5"/>
+            </svg>
+            <span class="text-base font-extrabold tracking-tight text-slate-900 <%= labelReveal %>">
+                SPMB <span class="text-aqua-500">Online</span>
+            </span>
+        </a>
+
+        <button type="button" data-sidebar-pin
+                title="Sematkan sidebar"
+                aria-label="Sematkan atau lipat sidebar"
+                class="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-aqua-100 hover:text-brand-600 md:group-hover/sidebar:inline-flex md:group-data-[pinned=true]/sidebar:inline-flex md:group-data-[pinned=true]/sidebar:bg-brand-50 md:group-data-[pinned=true]/sidebar:text-brand-600">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 17v5"/>
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+            </svg>
+        </button>
+
+        <button type="button" data-sidebar-close
+                aria-label="Tutup menu"
+                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 md:hidden">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+    </div>
+
+    <!-- Profil Pengguna -->
+    <div class="border-b border-slate-100 px-4 py-4 overflow-hidden">
+        <div class="flex items-center gap-3.5">
+            <% if (isSiswa) { %>
+                <% if (sidebarFoto) { %>
+                    <img src="/berkas/<%= sidebarFoto.id %>"
+                         alt="Foto Profil <%= user.name %>"
+                         class="h-11 w-11 shrink-0 rounded-full bg-aqua-100 object-cover ring-2 ring-aqua-300 shadow-sm">
+                <% } else { %>
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-aqua-500 text-sm font-extrabold text-white ring-2 ring-aqua-200 shadow-sm"
+                         aria-hidden="true">
+                        <%= initials %>
+                    </div>
+                <% } %>
+                <div class="min-w-0 flex-1 <%= labelReveal %>">
+                    <p class="truncate text-sm font-extrabold text-slate-900"><%= user.name %></p>
+                    <p class="truncate text-[11px] font-semibold text-brand-600">
+                        <%= sidebarPendaftaran ? sidebarPendaftaran.nomor_pendaftaran : 'NIK: ' + user.username %>
+                    </p>
+                </div>
+            <% } else if (isAdmin) { %>
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white ring-2 ring-brand-100 shadow-sm"
+                     aria-hidden="true">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </div>
+                <div class="min-w-0 flex-1 <%= labelReveal %>">
+                    <p class="truncate text-sm font-extrabold text-slate-900"><%= user.name %></p>
+                    <p class="truncate text-[11px] font-semibold text-aqua-600">Panel Verifikasi Admin</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Menu Utama -->
+    <nav class="flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden px-3 py-4">
+        <% if (isSiswa) { %>
+            <a href="/siswa"
+               title="Dashboard"
+               class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition <%= linkClass(currentPath === '/siswa') %>">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="7" height="9" x="3" y="3" rx="1"/>
+                    <rect width="7" height="5" x="14" y="3" rx="1"/>
+                    <rect width="7" height="9" x="14" y="12" rx="1"/>
+                    <rect width="7" height="5" x="3" y="16" rx="1"/>
+                </svg>
+                <span class="<%= labelReveal %>">Dashboard</span>
+            </a>
+
+            <a href="/siswa/formulir"
+               title="Isi Formulir"
+               class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition <%= linkClass(currentPath.startsWith('/siswa/formulir')) %>">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                    <path d="M14 2v6h6"/>
+                    <path d="M16 13H8"/>
+                    <path d="M16 17H8"/>
+                    <path d="M10 9H8"/>
+                </svg>
+                <span class="<%= labelReveal %>">Isi Formulir</span>
+            </a>
+
+            <a href="/siswa/berkas"
+               title="Upload Berkas"
+               class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition <%= linkClass(currentPath.startsWith('/siswa/berkas')) %>">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" x2="12" y1="3" y2="15"/>
+                </svg>
+                <span class="<%= labelReveal %>">Upload Berkas</span>
+            </a>
+
+            <a href="/siswa/hasil"
+               title="Hasil Seleksi"
+               class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition <%= linkClass(currentPath.startsWith('/siswa/hasil')) %>">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="6"/>
+                    <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                </svg>
+                <span class="<%= labelReveal %>">Hasil Seleksi</span>
+            </a>
+
+            <a href="/siswa/pengumuman"
+               title="Pengumuman"
+               class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition <%= linkClass(currentPath.startsWith('/siswa/pengumuman')) %>">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 11 18-5v12L3 14v-3Z"/>
+                    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+                </svg>
+                <span class="flex flex-1 items-center justify-between gap-2 <%= labelReveal %>">
+                    <span>Pengumuman</span>
+                    <% if (sidebarPengumumanCount > 0) { %>
+                        <span class="rounded-full px-2 py-0.5 text-[11px] font-extrabold <%= currentPath.startsWith('/siswa/pengumuman') ? 'bg-white/20 text-white' : 'bg-aqua-100 text-brand-700' %>">
+                            <%= sidebarPengumumanCount %>
+                        </span>
+                    <% } %>
+                </span>
+            </a>
+        <% } else if (isAdmin) { %>
+            <a href="/admin"
+               title="Dashboard Admin"
+               class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition <%= linkClass(currentPath === '/admin') %>">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="7" height="9" x="3" y="3" rx="1"/>
+                    <rect width="7" height="5" x="14" y="3" rx="1"/>
+                    <rect width="7" height="9" x="14" y="12" rx="1"/>
+                    <rect width="7" height="5" x="3" y="16" rx="1"/>
+                </svg>
+                <span class="<%= labelReveal %>">Dashboard</span>
+            </a>
+
+            <a href="/admin/pendaftar"
+               title="Data Pendaftar"
+               class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition <%= linkClass(currentPath.startsWith('/admin/pendaftar') && queryStatus !== 'menunggu_verifikasi') %>">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span class="<%= labelReveal %>">Data Pendaftar</span>
+            </a>
+
+            <a href="/admin/pendaftar?status=menunggu_verifikasi"
+               title="Antrian Verifikasi"
+               class="relative flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition <%= linkClass(currentPath === '/admin/pendaftar' && queryStatus === 'menunggu_verifikasi') %>">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 11l3 3L22 4"/>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                <span class="flex flex-1 items-center justify-between gap-2 <%= labelReveal %>">
+                    <span>Antrian Verifikasi</span>
+                    <% if (sidebarMenungguCount > 0) { %>
+                        <span class="rounded-full px-2 py-0.5 text-[11px] font-extrabold <%= (currentPath === '/admin/pendaftar' && queryStatus === 'menunggu_verifikasi') ? 'bg-white/20 text-white' : 'bg-aqua-100 text-brand-700' %>">
+                            <%= sidebarMenungguCount %>
+                        </span>
+                    <% } %>
+                </span>
+            </a>
+
+            <a href="/admin/laporan"
+               title="Laporan Pendaftaran"
+               class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition <%= linkClass(currentPath.startsWith('/admin/laporan')) %>">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"/>
+                    <path d="M18 17V9"/>
+                    <path d="M13 17V5"/>
+                    <path d="M8 17v-3"/>
+                </svg>
+                <span class="<%= labelReveal %>">Laporan</span>
+            </a>
+
+            <a href="/admin/pengumuman"
+               title="Kelola Pengumuman"
+               class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition <%= linkClass(currentPath.startsWith('/admin/pengumuman')) %>">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 11 18-5v12L3 14v-3Z"/>
+                    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+                </svg>
+                <span class="<%= labelReveal %>">Kelola Pengumuman</span>
+            </a>
+        <% } %>
+
+        <div class="my-2 border-t border-slate-100"></div>
+
+        <a href="/pengumuman"
+           title="Pengumuman Publik"
+           class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap text-slate-600 transition hover:bg-aqua-100/70 hover:text-brand-700">
+            <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 16v-4"/>
+                <path d="M12 8h.01"/>
+            </svg>
+            <span class="<%= labelReveal %>">Info Publik</span>
+        </a>
+    </nav>
+
+    <!-- Footer Sidebar -->
+    <div class="space-y-1.5 border-t border-slate-100 p-3 overflow-hidden">
+        <a href="/"
+           title="Halaman Utama"
+           class="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap text-slate-600 transition hover:bg-aqua-100/70 hover:text-brand-700">
+            <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span class="<%= labelReveal %>">Beranda</span>
+        </a>
+
+        <form method="POST" action="/keluar">
+            <button type="submit"
+                    title="Keluar"
+                    class="flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20">
+                <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" x2="9" y1="12" y2="12"/>
+                </svg>
+                <span class="<%= labelReveal %>">Keluar</span>
+            </button>
+        </form>
+    </div>
+</aside>

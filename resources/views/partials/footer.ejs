@@ -1,0 +1,13 @@
+    </main>
+
+    <footer class="relative z-10 mt-16 pb-24 text-center text-xs font-medium text-slate-500 md:pb-8 print:pb-4">
+        &copy; <%= currentYear %> <%= spmb.nama %> &middot; <%= spmb.sekolah %> &middot; TA <%= spmb.tahunAjaran %>
+    </footer>
+
+    <% if (isDashboard && user) { %>
+        </div>
+    <% } %>
+
+    <%- include('bottom-navbar') %>
+</body>
+</html>

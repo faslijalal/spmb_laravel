@@ -1,0 +1,154 @@
+<%- include('../partials/header', { title: 'Kelola Pengumuman' }) %>
+<%
+    const inputCls = (nama) => 'block w-full rounded-lg border bg-white px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-4 ' + (errors[nama] ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-slate-300 focus:border-brand-600 focus:ring-brand-600/15');
+    const oldAktif = old.aktif !== undefined ? old.aktif === '1' : true;
+%>
+
+<section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <a href="/admin" class="text-sm font-bold text-brand-600 hover:underline">&larr; Dashboard</a>
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Kelola Pengumuman</h1>
+    <p class="mt-1 text-sm text-slate-600">Buat pengumuman untuk ditampilkan di halaman siswa dan atur status pengumuman hasil seleksi.</p>
+
+    <div class="mt-7 grid gap-6 lg:grid-cols-3">
+        <!-- Form Buat Pengumuman Baru -->
+        <div class="space-y-6 lg:col-span-2">
+            <form method="POST" action="/admin/pengumuman" class="rounded-3xl bg-white p-6 shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/60 sm:p-8" novalidate>
+                <h2 class="text-base font-extrabold text-slate-900">Buat Pengumuman Baru</h2>
+                <p class="mt-1 text-xs text-slate-500">Pengumuman yang aktif akan langsung tampil pada dashboard dan halaman pengumuman siswa.</p>
+
+                <div class="mt-5 space-y-4">
+                    <div>
+                        <label for="judul" class="mb-1.5 block text-xs font-bold text-slate-600">Judul Pengumuman</label>
+                        <input id="judul" name="judul" type="text" maxlength="120" value="<%= old.judul || '' %>"
+                               placeholder="Contoh: Jadwal Daftar Ulang Calon Siswa Diterima"
+                               class="<%= inputCls('judul') %>">
+                        <% if (errors.judul) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.judul %></p><% } %>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="kategori" class="mb-1.5 block text-xs font-bold text-slate-600">Kategori</label>
+                            <select id="kategori" name="kategori" class="<%= inputCls('kategori') %>">
+                                <% Object.entries(pengumumanKategori).forEach(([kode, label]) => { %>
+                                    <option value="<%= kode %>" <%= (old.kategori || 'info') === kode ? 'selected' : '' %>><%= label %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="target" class="mb-1.5 block text-xs font-bold text-slate-600">Sasaran Siswa</label>
+                            <select id="target" name="target" class="<%= inputCls('target') %>">
+                                <% Object.entries(pengumumanTarget).forEach(([kode, label]) => { %>
+                                    <option value="<%= kode %>" <%= (old.target || 'semua') === kode ? 'selected' : '' %>><%= label %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="isi" class="mb-1.5 block text-xs font-bold text-slate-600">Isi Pengumuman</label>
+                        <textarea id="isi" name="isi" rows="4" maxlength="2000"
+                                  placeholder="Tulis informasi lengkap, tanggal penting, atau instruksi untuk calon siswa..."
+                                  class="<%= inputCls('isi') %>"><%= old.isi || '' %></textarea>
+                        <% if (errors.isi) { %><p class="mt-1.5 text-xs font-medium text-rose-600"><%= errors.isi %></p><% } %>
+                    </div>
+
+                    <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-600">
+                        <input type="checkbox" name="aktif" value="1" <%= oldAktif ? 'checked' : '' %>
+                               class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600">
+                        Langsung tampilkan ke halaman siswa
+                    </label>
+
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit"
+                                class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/25">
+                            Publikasikan Pengumuman
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Pengaturan Pengumuman Hasil Seleksi -->
+        <div class="space-y-6">
+            <div class="rounded-3xl bg-white p-6 shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/60">
+                <h2 class="text-base font-extrabold text-slate-900">Pengumuman Hasil Seleksi</h2>
+                <p class="mt-2 text-sm text-slate-600">
+                    Status saat ini:
+                    <strong class="<%= pengumumanDibuka ? 'text-emerald-600' : 'text-slate-500' %>">
+                        <%= pengumumanDibuka ? 'Dibuka' : 'Ditutup' %>
+                    </strong>
+                </p>
+                <p class="mt-2 text-xs leading-relaxed text-slate-500">
+                    Jika dibuka, siswa dapat melihat status kelulusan di menu Hasil Seleksi dan daftar siswa diterima tampil di halaman pengumuman publik.
+                </p>
+                <form method="POST" action="/admin/pengumuman/toggle" class="mt-5">
+                    <input type="hidden" name="redirect_to" value="/admin/pengumuman">
+                    <button type="submit"
+                            class="w-full rounded-lg px-5 py-3 text-sm font-extrabold transition focus:outline-none focus-visible:ring-4 <%= pengumumanDibuka ? 'border border-rose-300 bg-white text-rose-600 hover:bg-rose-50 focus-visible:ring-rose-500/20' : 'bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-600/25' %>">
+                        <%= pengumumanDibuka ? 'Tutup Pengumuman Hasil' : 'Buka Pengumuman Hasil' %>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daftar Pengumuman yang Dibuat Admin -->
+    <div class="mt-8 rounded-3xl bg-white p-6 shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/60 sm:p-8">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <h2 class="text-base font-extrabold text-slate-900">Daftar Pengumuman untuk Siswa</h2>
+            <span class="text-xs font-bold text-slate-500"><%= pengumumanList.length %> pengumuman</span>
+        </div>
+
+        <% if (pengumumanList.length > 0) { %>
+            <ul class="mt-4 divide-y divide-slate-100">
+                <% pengumumanList.forEach((item) => {
+                    const katCls = item.kategori === 'penting'
+                        ? 'bg-rose-50 text-rose-700 ring-rose-600/20'
+                        : (item.kategori === 'jadwal'
+                            ? 'bg-amber-50 text-amber-700 ring-amber-600/20'
+                            : 'bg-aqua-100 text-brand-700 ring-brand-600/20');
+                %>
+                    <li class="py-5 first:pt-2 last:pb-0">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset <%= katCls %>">
+                                        <%= pengumumanKategori[item.kategori] || item.kategori %>
+                                    </span>
+                                    <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+                                        Target: <%= pengumumanTarget[item.target] || item.target %>
+                                    </span>
+                                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold <%= item.aktif ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20' : 'bg-slate-100 text-slate-500' %>">
+                                        <%= item.aktif ? 'Ditampilkan' : 'Disembunyikan' %>
+                                    </span>
+                                </div>
+                                <h3 class="mt-2 text-base font-extrabold text-slate-900"><%= item.judul %></h3>
+                                <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-600"><%= item.isi %></p>
+                                <p class="mt-2 text-xs text-slate-400">Dibuat <%= formatDateTimeId(item.created_at) %> oleh <%= item.dibuat_oleh %></p>
+                            </div>
+
+                            <div class="flex shrink-0 items-center gap-2">
+                                <form method="POST" action="/admin/pengumuman/<%= item.id %>/toggle">
+                                    <button type="submit"
+                                            class="rounded-lg border px-3.5 py-2 text-xs font-extrabold transition <%= item.aktif ? 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'border-brand-600 bg-brand-50 text-brand-700 hover:bg-brand-100' %>">
+                                        <%= item.aktif ? 'Sembunyikan' : 'Tampilkan' %>
+                                    </button>
+                                </form>
+                                <form method="POST" action="/admin/pengumuman/<%= item.id %>/hapus">
+                                    <button type="submit"
+                                            class="rounded-lg border border-rose-200 bg-white px-3.5 py-2 text-xs font-extrabold text-rose-600 transition hover:bg-rose-50">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </li>
+                <% }) %>
+            </ul>
+        <% } else { %>
+            <p class="py-10 text-center text-sm text-slate-500">Belum ada pengumuman yang dibuat. Gunakan formulir di atas untuk membuat pengumuman bagi siswa.</p>
+        <% } %>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

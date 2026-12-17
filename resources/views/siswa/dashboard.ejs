@@ -1,0 +1,106 @@
+<%- include('../partials/header', { title: 'Dashboard Calon Siswa' }) %>
+
+<section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <p class="text-sm font-semibold text-brand-600">Calon Siswa / Orang Tua</p>
+    <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">Halo, <%= user.name %></h1>
+
+    <div class="mt-8 rounded-3xl bg-white p-6 shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/60 sm:p-8">
+        <%- include('../partials/stepper', { tahap }) %>
+    </div>
+
+    <div class="mt-6 rounded-3xl bg-white p-6 shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/60 sm:p-8">
+        <% if (!pendaftaran) { %>
+            <h2 class="text-lg font-extrabold text-slate-900">Anda belum memulai pendaftaran</h2>
+            <p class="mt-1 text-sm text-slate-600">Klik tombol berikut untuk membuat data pendaftaran dan mendapatkan nomor pendaftaran.</p>
+            <form method="POST" action="/siswa/daftar" class="mt-6">
+                <button class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/25">Mulai Pendaftaran</button>
+            </form>
+        <% } else { %>
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">No. Pendaftaran</p>
+                    <p class="mt-1 text-xl font-extrabold text-slate-900"><%= pendaftaran.nomor_pendaftaran %></p>
+                </div>
+                <%- include('../partials/status-badge', { status: pendaftaran.status }) %>
+            </div>
+
+            <hr class="my-6 border-slate-100">
+
+            <% if (pendaftaran.status === 'draft') { %>
+                <% if (!pendaftaran.form_lengkap) { %>
+                    <h2 class="text-lg font-extrabold text-slate-900">Lengkapi formulir pendaftaran</h2>
+                    <p class="mt-1 text-sm text-slate-600">Isi data diri dan data orang tua / wali untuk melanjutkan.</p>
+                    <a href="/siswa/formulir" class="mt-6 inline-flex rounded-lg bg-brand-600 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-brand-700">Isi Formulir</a>
+                <% } else { %>
+                    <h2 class="text-lg font-extrabold text-slate-900">Unggah berkas persyaratan</h2>
+                    <p class="mt-1 text-sm text-slate-600">Berkas terunggah: <%= berkasCount %> dari <%= Object.keys(spmb.berkas).length %>.</p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <a href="/siswa/berkas" class="inline-flex rounded-lg bg-brand-600 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-brand-700">Upload Berkas</a>
+                        <a href="/siswa/formulir" class="inline-flex rounded-lg border border-brand-600 bg-white px-6 py-3 text-sm font-extrabold text-brand-600 transition hover:bg-brand-50">Ubah Formulir</a>
+                    </div>
+                <% } %>
+            <% } else if (pendaftaran.status === 'menunggu_verifikasi') { %>
+                <h2 class="text-lg font-extrabold text-slate-900">Berkas sedang diverifikasi</h2>
+                <p class="mt-1 text-sm text-slate-600">Admin sedang memeriksa berkas Anda. Mohon menunggu pengumuman.</p>
+            <% } else if (pendaftaran.status === 'berkas_bermasalah') { %>
+                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                    <h2 class="text-base font-extrabold text-amber-900">Berkas Anda bermasalah</h2>
+                    <p class="mt-2 text-sm leading-relaxed text-amber-900"><%= pendaftaran.catatan_admin %></p>
+                    <p class="mt-3 text-xs font-bold text-amber-800">Sisa kesempatan kirim ulang: <%= sisaKirimUlang %> dari <%= spmb.maxKirimUlang %></p>
+                </div>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <a href="/siswa/berkas" class="inline-flex rounded-lg bg-brand-600 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-brand-700">Perbaiki &amp; Upload Ulang</a>
+                </div>
+            <% } else { %>
+                <h2 class="text-lg font-extrabold text-slate-900">Verifikasi selesai</h2>
+                <p class="mt-1 text-sm text-slate-600">
+                    <%= pengumumanDibuka ? 'Hasil pendaftaran sudah diumumkan.' : 'Hasil akan terlihat setelah pengumuman dibuka. Mohon menunggu.' %>
+                </p>
+                <% if (pengumumanDibuka) { %>
+                    <a href="/siswa/hasil" class="mt-6 inline-flex rounded-lg bg-brand-600 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-brand-700">Lihat Hasil Pendaftaran</a>
+                <% } %>
+            <% } %>
+        <% } %>
+    </div>
+
+    <div class="mt-6 rounded-3xl bg-white p-6 shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/60 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="text-base font-extrabold text-slate-900">Pengumuman dari Panitia</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Informasi terbaru dari admin sekolah untuk calon siswa.</p>
+            </div>
+            <a href="/siswa/pengumuman" class="text-xs font-extrabold text-brand-600 hover:underline">Lihat semua</a>
+        </div>
+
+        <% if (pengumumanSiswa && pengumumanSiswa.length > 0) { %>
+            <ul class="mt-5 space-y-3">
+                <% pengumumanSiswa.slice(0, 3).forEach((item) => {
+                    const badgeCls = item.kategori === 'penting'
+                        ? 'bg-rose-50 text-rose-700 ring-rose-600/20'
+                        : (item.kategori === 'jadwal'
+                            ? 'bg-amber-50 text-amber-700 ring-amber-600/20'
+                            : 'bg-aqua-100 text-brand-700 ring-brand-600/20');
+                %>
+                    <li class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset <%= badgeCls %>">
+                                    <%= pengumumanKategori[item.kategori] || item.kategori %>
+                                </span>
+                                <h3 class="text-sm font-extrabold text-slate-900"><%= item.judul %></h3>
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-400"><%= formatDateTimeId(item.created_at) %></span>
+                        </div>
+                        <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600"><%= item.isi %></p>
+                    </li>
+                <% }) %>
+            </ul>
+        <% } else { %>
+            <p class="mt-4 rounded-2xl bg-aqua-100/40 px-4 py-4 text-center text-xs font-medium text-slate-500">
+                Belum ada pengumuman terbaru dari panitia.
+            </p>
+        <% } %>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

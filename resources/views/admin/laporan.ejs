@@ -1,0 +1,133 @@
+<%- include('../partials/header', { title: 'Laporan Pendaftaran' }) %>
+<%
+    const exportParams = new URLSearchParams();
+    if (q) exportParams.set('q', q);
+    if (status) exportParams.set('status', status);
+    const exportHref = '/admin/laporan/export' + (exportParams.toString() ? '?' + exportParams.toString() : '');
+%>
+
+<section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <a href="/admin" class="text-sm font-bold text-brand-600 hover:underline print:hidden">&larr; Dashboard</a>
+            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Laporan Pendaftaran</h1>
+            <p class="mt-1 text-sm text-slate-600"><%= spmb.sekolah %> &middot; Tahun Ajaran <%= spmb.tahunAjaran %></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 print:hidden">
+            <a href="<%= exportHref %>"
+               class="inline-flex items-center gap-2 rounded-lg border border-brand-600 bg-white px-4 py-2.5 text-xs font-extrabold text-brand-600 transition hover:bg-brand-50">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                Unduh CSV
+            </a>
+            <button type="button" data-print-report
+                    class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-700">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9"/>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                    <rect width="12" height="8" x="6" y="14"/>
+                </svg>
+                Cetak Laporan
+            </button>
+        </div>
+    </div>
+
+    <!-- Ringkasan Statistik -->
+    <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <% [
+            ['Total Pendaftar', total, 'text-slate-900'],
+            ['Berkas Lengkap', berkasLengkapCount, 'text-aqua-600'],
+            ['Menunggu', hitung['menunggu_verifikasi'] || 0, 'text-brand-600'],
+            ['Bermasalah', hitung['berkas_bermasalah'] || 0, 'text-amber-600'],
+            ['Diterima', hitung['diterima'] || 0, 'text-emerald-600'],
+            ['Ditolak', hitung['ditolak'] || 0, 'text-rose-600'],
+        ].forEach(([label, jumlah, warna]) => { %>
+            <div class="rounded-2xl bg-white p-4 shadow-md shadow-sky-900/5 ring-1 ring-slate-200/60">
+                <p class="text-xs font-bold text-slate-500"><%= label %></p>
+                <p class="mt-1.5 text-2xl font-extrabold <%= warna %>"><%= jumlah %></p>
+            </div>
+        <% }) %>
+    </div>
+
+    <% if (asalSekolahRekap.length > 0) { %>
+        <div class="mt-6 rounded-3xl bg-white p-6 shadow-lg shadow-sky-900/5 ring-1 ring-slate-200/60">
+            <h2 class="text-sm font-extrabold text-slate-900">Rekap Asal Sekolah Terbanyak</h2>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <% asalSekolahRekap.forEach((item) => { %>
+                    <div class="flex items-center justify-between rounded-xl bg-aqua-100/50 px-4 py-2.5 text-sm">
+                        <span class="truncate font-semibold text-slate-700"><%= item.sekolah %></span>
+                        <span class="ml-3 shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-extrabold text-brand-600 ring-1 ring-brand-100"><%= item.jumlah %></span>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    <% } %>
+
+    <!-- Filter -->
+    <form method="GET" action="/admin/laporan" class="mt-6 flex flex-wrap gap-3 print:hidden">
+        <input type="search" name="q" value="<%= q %>" placeholder="Cari nama, no. pendaftaran, NISN, atau asal sekolah"
+               class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 sm:w-80">
+        <select name="status" aria-label="Filter status laporan"
+                class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15">
+            <option value="">Semua status</option>
+            <% Object.entries(daftarStatus).forEach(([kode, label]) => { %>
+                <option value="<%= kode %>" <%= status === kode ? 'selected' : '' %>><%= label %></option>
+            <% }) %>
+        </select>
+        <button class="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-brand-700">Terapkan</button>
+    </form>
+
+    <!-- Tabel Laporan Lengkap -->
+    <div class="mt-6 overflow-x-auto rounded-3xl bg-white shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/60 print:shadow-none print:ring-slate-300">
+        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+            <h2 class="text-sm font-extrabold text-slate-900">Rincian Data Pendaftar</h2>
+            <span class="text-xs font-semibold text-slate-500">Menampilkan <%= rows.length %> data</span>
+        </div>
+        <table class="w-full min-w-[820px] text-left text-sm">
+            <thead class="bg-aqua-100/60 text-xs font-bold uppercase tracking-wide text-slate-500">
+                <tr>
+                    <th class="px-4 py-3">No</th>
+                    <th class="px-4 py-3">No. Pendaftaran</th>
+                    <th class="px-4 py-3">Nama Lengkap</th>
+                    <th class="px-4 py-3">NISN</th>
+                    <th class="px-4 py-3">Asal Sekolah</th>
+                    <th class="px-4 py-3">Wali &amp; No. HP</th>
+                    <th class="px-4 py-3">Berkas</th>
+                    <th class="px-4 py-3">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                <% if (rows.length > 0) { %>
+                    <% rows.forEach((row, idx) => { const p = row.p; %>
+                        <tr>
+                            <td class="px-4 py-3.5 text-slate-500"><%= idx + 1 %></td>
+                            <td class="px-4 py-3.5 font-semibold text-slate-700"><%= p.nomor_pendaftaran || '-' %></td>
+                            <td class="px-4 py-3.5">
+                                <p class="font-bold text-slate-900"><%= p.nama_lengkap || '-' %></p>
+                                <p class="text-xs text-slate-400">NIK: <%= row.user ? row.user.username : '-' %></p>
+                            </td>
+                            <td class="px-4 py-3.5 text-slate-700"><%= p.nisn || '-' %></td>
+                            <td class="px-4 py-3.5 text-slate-700"><%= p.asal_sekolah || '-' %></td>
+                            <td class="px-4 py-3.5">
+                                <p class="text-slate-800"><%= p.nama_wali || '-' %></p>
+                                <p class="text-xs text-slate-500"><%= p.no_hp_wali || '-' %></p>
+                            </td>
+                            <td class="px-4 py-3.5 text-xs font-bold <%= row.lengkap ? 'text-emerald-700' : 'text-slate-500' %>">
+                                <%= row.berkasCount %> / <%= Object.keys(spmb.berkas).length %>
+                            </td>
+                            <td class="px-4 py-3.5"><%- include('../partials/status-badge', { status: p.status }) %></td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr><td colspan="8" class="px-6 py-12 text-center text-slate-500">Belum ada data pendaftar yang sesuai filter.</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>
